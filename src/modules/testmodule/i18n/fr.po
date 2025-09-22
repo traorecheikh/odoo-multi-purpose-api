@@ -1,0 +1,23 @@
+#: model:ir.model.fields,name:testmodule.field_test_name
+msgid ""
+msgstr ""
+"Project-Id-Version: testmodule\n"
+"POT-Creation-Date: 2025-09-22 12:00+0000\n"
+"Language: fr\n"
+"Content-Type: text/plain\n"
+
+#: model:ir.ui.menu,name:testmodule.menu_test
+msgid "Test Menu"
+msgstr "Menu Test"
+
+#: model:ir.actions.act_window,name:testmodule.action_test
+msgid "Test Action"
+msgstr "Action de test"
+
+#: model:ir.model.fields,name:testmodule.field_test_description
+msgid "Description"
+msgstr "Description"
+
+#: model:ir.model.fields,name:testmodule.field_test_date
+msgid "Date"
+msgstr "Date"
