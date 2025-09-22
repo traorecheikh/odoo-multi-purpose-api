@@ -43,43 +43,27 @@ export class PoService {
   }
 
   /**
-   * Auto-translates poData to the target language using an API.
+   * Auto-translates poData to the target language using Argos Translate API.
    * Only fills missing msgstr entries.
    */
   async autoTranslate(poData: any, targetLang: string): Promise<any> {
-    const apiKey = config.translationApiKey;
-    const apiType = config.translationApi;
-    if (!apiKey || !apiType) throw new Error('Translation API config missing');
+    const apiUrl = config.argosApiUrl || 'http://127.0.0.1:8000/translate';
+    const sourceLang = config.sourceLang || 'en';
     const missing = this.detectMissing(poData);
     for (const item of missing) {
       try {
         let translated = '';
-        if (apiType === 'deepl') {
-          const resp = await axios.post('https://api-free.deepl.com/v2/translate', null, {
-            params: {
-              auth_key: apiKey,
-              text: item.msgid,
-              target_lang: targetLang.toUpperCase()
-            }
-          });
-          translated = resp.data.translations[0]?.text || '';
-        } else if (apiType === 'google') {
-          const resp = await axios.post(`https://translation.googleapis.com/language/translate/v2`, null, {
-            params: {
-              key: apiKey,
-              q: item.msgid,
-              target: targetLang
-            }
-          });
-          translated = resp.data.data.translations[0]?.translatedText || '';
-        } else {
-          throw new Error('Unsupported translation API');
-        }
+        // Call Argos Translate API
+        const resp = await axios.post(apiUrl, {
+          source_text: item.msgid,
+          source_lang: sourceLang,
+          target_lang: targetLang
+        });
+        translated = resp.data.translated_text || '';
         item.entry.msgstr = [translated];
         logger.info('Auto-translated', { msgid: item.msgid, translated });
       } catch (err) {
-        logger.error('Translation failed', { msgid: item.msgid, error: err });
-        // Leave msgstr empty if translation fails
+        logger.error('Translation failed', { msgid: item.msgid, error: err?.message || err });
       }
     }
     return poData;
