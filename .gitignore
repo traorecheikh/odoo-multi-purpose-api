@@ -5,3 +5,8 @@ config/config.json
 src/config/config.json
 coverage/
 .idea
+venv/
+src/services/venv/
+src/services/__pycache__/
+*.log
+src/services/*.argosmodel
