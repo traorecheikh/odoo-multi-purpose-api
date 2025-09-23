@@ -8,6 +8,7 @@ import { handleMigrate } from './commands/migrate';
 import { handleGenerateModule } from './commands/generate-module';
 import { handleAudit } from './commands/audit';
 import { handleConfig } from './commands/config';
+import { cliActionAdapter } from './utils/cliAdapter';
 
 const program = new Command();
 
@@ -21,7 +22,7 @@ program
   .description('Translate .po files for a module')
   .option('--module <name>', 'Module name')
   .option('--lang <code>', 'Target language')
-  .action(handleTranslate);
+  .action(cliActionAdapter(handleTranslate));
 
 program
   .command('migrate')
@@ -29,14 +30,14 @@ program
   .option('--from <version>', 'Source version')
   .option('--to <version>', 'Target version')
   .option('--module <name>', 'Module name')
-  .action(handleMigrate);
+  .action(cliActionAdapter(handleMigrate));
 
 program
   .command('generate-module')
   .description('Generate a boilerplate Odoo module')
   .option('--name <name>', 'Module name')
   .option('--with-sample-data', 'Include sample data')
-  .action(handleGenerateModule);
+  .action(cliActionAdapter(handleGenerateModule));
 
 program
   .command('audit')
@@ -50,4 +51,3 @@ program
   .action(handleConfig);
 
 program.parse(process.argv);
-
