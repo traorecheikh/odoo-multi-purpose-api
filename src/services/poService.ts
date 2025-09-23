@@ -63,6 +63,7 @@ export class PoService {
         item.entry.msgstr = [translated];
         logger.info('Auto-translated', { msgid: item.msgid, translated });
       } catch (err) {
+        // @ts-ignore
         logger.error('Translation failed', { msgid: item.msgid, error: err?.message || err });
       }
     }
@@ -70,10 +71,56 @@ export class PoService {
   }
 
   /**
-   * Saves the updated .po file to the module path.
+   * Ensures the .po file header is present and standardized.
+   * Adds or updates required header fields.
+   */
+  private fixHeader(poData: any): void {
+    if (!poData.translations[''] || !poData.translations['']['']) {
+      poData.translations[''] = { '': { msgid: '', msgstr: [''] } };
+    }
+    const header = poData.translations[''][''];
+    // Default values, can be customized from config
+    const now = new Date();
+    const defaultHeader: Record<string, string> = {
+      'Project-Id-Version': 'Odoo Server', // Use constant, not config
+      'Report-Msgid-Bugs-To': '',
+      'POT-Creation-Date': now.toISOString().slice(0, 19).replace('T', ' '),
+      'PO-Revision-Date': now.toISOString().slice(0, 19).replace('T', ' '),
+      'Last-Translator': '',
+      'Language-Team': '',
+      'MIME-Version': '1.0',
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Content-Transfer-Encoding': '',
+      'Plural-Forms': ''
+    };
+    // Parse header string into key-value pairs
+    let headerStr = header.msgstr && header.msgstr[0] ? header.msgstr[0] : '';
+    const lines = headerStr.split('\n').filter(Boolean);
+    const headerFields: Record<string, string> = {};
+    for (const line of lines) {
+      const idx = line.indexOf(':');
+      if (idx > 0) {
+        const key = line.slice(0, idx).trim();
+        const value = line.slice(idx + 1).trim();
+        headerFields[key] = value;
+      }
+    }
+    // Ensure all required fields are present
+    for (const key in defaultHeader) {
+      if (!headerFields[key]) {
+        headerFields[key] = defaultHeader[key];
+      }
+    }
+    // Rebuild header string
+    header.msgstr = [Object.entries(headerFields).map(([k, v]) => `${k}: ${v}`).join('\n') + '\n'];
+  }
+
+  /**
+   * Saves the updated .po file to the module path, fixing header for conformity.
    */
   savePo(modulePath: string, poData: any): void {
     try {
+      this.fixHeader(poData); // Ensure header is standardized
       const output = gettextParser.po.compile(poData);
       fs.writeFileSync(modulePath, output);
       logger.info('Saved .po file', { modulePath });
