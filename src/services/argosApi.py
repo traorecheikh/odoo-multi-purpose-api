@@ -65,17 +65,6 @@ if os.path.exists(MODEL_PATH):
     except Exception as e:
         print(f"Warning: Failed to load moder.argosmodel: {e}")
 
-# --- Argos Translate Language Package Installation Instructions ---
-# To install a language package, download the .argos file from https://www.argosopentech.com/argospm/
-# Then run:
-#   argos-translate-cli --install-package /path/to/package.argos
-# Example for English-French:
-#   wget https://www.argosopentech.com/argospm/packages/translate-en_fr.argos
-#   argos-translate-cli --install-package translate-en_fr.argos
-# You can list installed packages with:
-#   argos-translate-cli --list-packages
-# ---------------------------------------------------------------
-
 """
 Usage:
 1. Install dependencies:
